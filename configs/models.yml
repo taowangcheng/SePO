@@ -1,0 +1,47 @@
+# Models used by the prompt agent and the task agents.
+#   model_id     model name sent to the API
+#   base_url     OpenAI-compatible endpoint
+#   api_key_env  environment variable holding the API key
+#   max_input    input-token budget of the prompt agent's feedback
+#   max_output   max_tokens of a request
+#   reasoning    reasoning effort (string) or reasoning token budget (integer)
+
+gemini-3.1-pro-preview:
+  model_id: google/gemini-3.1-pro-preview
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  max_input: 1030000
+  max_output: 65535
+  temperature: 1.0
+  top_p: 0.95
+  reasoning: high
+
+claude-opus-4.6:
+  model_id: anthropic/claude-opus-4.6
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  max_input: 852000
+  max_output: 128000
+  temperature: null
+  top_p: null
+  reasoning: 100000
+
+deepseek-v3.2:
+  model_id: deepseek/deepseek-v3.2
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  max_input: 117760
+  max_output: 8192
+  temperature: 0.0
+  top_p: 1.0
+  reasoning: null
+
+gemini-3.1-flash-lite-preview:
+  model_id: google/gemini-3.1-flash-lite-preview
+  base_url: https://openrouter.ai/api/v1
+  api_key_env: OPENROUTER_API_KEY
+  max_input: 1030000
+  max_output: 65535
+  temperature: 1.0
+  top_p: 0.95
+  reasoning: medium

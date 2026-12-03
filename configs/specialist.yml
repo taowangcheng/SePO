@@ -1,0 +1,83 @@
+# SePO-Specialist: pre-training, fine-tuning and benchmarking on one task.
+#
+# Stage keys:
+#   type          pt (pre-training), ft (fine-tuning) or bh (benchmark on the test split)
+#   prompt        initial prompt of the stage: null (seed prompt), previous (best prompt of the
+#                 previous stage in the same run) or file (--prompt-agent-prompt / --task-prompt)
+#   prompt_agent  model of the prompt agent (configs/models.yml)
+#   datasets      benchmark name, subsets (pt/ft: train split, bh: test split), sample limit,
+#                 and model of the task agent
+
+specialist_datasets:
+  aime:
+    pt: {name: AIME, subset: [pt], limit: null}
+    ft: {name: AIME, subset: [ft], limit: null}
+    bh: {name: AIME, subset: [bh], limit: null}
+  arc-agi-1:
+    pt: {name: ARC-AGI-1, subset: [pt], limit: null}
+    ft: {name: ARC-AGI-1, subset: [ft], limit: null}
+    bh: {name: ARC-AGI-1, subset: [bh], limit: null}
+  gpqa:
+    pt: {name: STEM, subset: [pt], limit: null}
+    ft: {name: STEM, subset: [ft], limit: null}
+    bh: {name: GPQA, subset: [bh], limit: null}
+  mbpp:
+    pt: {name: MBPP, subset: [pt], limit: null}
+    ft: {name: MBPP, subset: [ft], limit: null}
+    bh: {name: MBPP, subset: [bh], limit: null}
+  sudoku:
+    pt: {name: Sudoku-4x4, subset: [pt], limit: null}
+    ft: {name: Sudoku-4x4, subset: [ft], limit: null}
+    bh: {name: Sudoku-4x4, subset: [bh], limit: null}
+
+specialist_template: &specialist_template
+  type: mixed
+  dataset_key: null
+  prompt_agent_model: gemini-3.1-pro-preview
+  task_agent_model: deepseek-v3.2
+  pt:
+    type: pt
+    prompt: null
+    prompt_agent: ${..prompt_agent_model}
+    datasets:
+      - name: ${specialist_datasets.${....dataset_key}.pt.name}
+        subset: ${specialist_datasets.${....dataset_key}.pt.subset}
+        limit: ${specialist_datasets.${....dataset_key}.pt.limit}
+        task_agent: ${....task_agent_model}
+  ft:
+    type: ft
+    prompt: previous
+    prompt_agent: ${..prompt_agent_model}
+    datasets:
+      - name: ${specialist_datasets.${....dataset_key}.ft.name}
+        subset: ${specialist_datasets.${....dataset_key}.ft.subset}
+        limit: ${specialist_datasets.${....dataset_key}.ft.limit}
+        task_agent: ${....task_agent_model}
+  bh:
+    type: bh
+    prompt: previous
+    datasets:
+      - name: ${specialist_datasets.${....dataset_key}.bh.name}
+        subset: ${specialist_datasets.${....dataset_key}.bh.subset}
+        limit: ${specialist_datasets.${....dataset_key}.bh.limit}
+        task_agent: ${....task_agent_model}
+
+specialist-aime:
+  <<: *specialist_template
+  dataset_key: aime
+
+specialist-arc-agi-1:
+  <<: *specialist_template
+  dataset_key: arc-agi-1
+
+specialist-gpqa:
+  <<: *specialist_template
+  dataset_key: gpqa
+
+specialist-mbpp:
+  <<: *specialist_template
+  dataset_key: mbpp
+
+specialist-sudoku:
+  <<: *specialist_template
+  dataset_key: sudoku

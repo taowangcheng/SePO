@@ -1,0 +1,131 @@
+# SePO-Generalist: one pre-training run on a mixture of tasks, then fine-tuning and
+# benchmarking on each target task with the pre-trained prompt agent.
+# See specialist.yml for the meaning of the keys.
+
+generalist_datasets:
+  aime:
+    ft: {name: AIME, subset: [ft], limit: null}
+    bh: {name: AIME, subset: [bh], limit: null}
+  arc-agi-1:
+    ft: {name: ARC-AGI-1, subset: [ft], limit: null}
+    bh: {name: ARC-AGI-1, subset: [bh], limit: null}
+  gpqa:
+    ft: {name: STEM, subset: [ft], limit: null}
+    bh: {name: GPQA, subset: [bh], limit: null}
+  mbpp:
+    ft: {name: MBPP, subset: [ft], limit: null}
+    bh: {name: MBPP, subset: [bh], limit: null}
+  sudoku:
+    ft: {name: Sudoku-4x4, subset: [ft], limit: null}
+    bh: {name: Sudoku-4x4, subset: [bh], limit: null}
+
+generalist_pt_template: &generalist_pt_template
+  type: mixed
+  prompt_agent_model: gemini-3.1-pro-preview
+  task_agent_model: deepseek-v3.2
+  pt:
+    type: pt
+    prompt: null
+    prompt_agent: ${..prompt_agent_model}
+    datasets:
+      - name: STEM
+        subset: [pt]
+        limit: null
+        task_agent: ${....task_agent_model}
+      - name: ARC-AGI-1
+        subset: [pt]
+        limit: null
+        task_agent: ${....task_agent_model}
+      - name: LIMO
+        subset: [pt]
+        limit: 500
+        task_agent: ${....task_agent_model}
+      - name: MBPP
+        subset: [pt]
+        limit: null
+        task_agent: ${....task_agent_model}
+
+generalist_ft_template: &generalist_ft_template
+  type: mixed
+  dataset_key: null
+  prompt_agent_model: gemini-3.1-pro-preview
+  task_agent_model: deepseek-v3.2
+  ft:
+    type: ft
+    prompt: file
+    prompt_agent: ${..prompt_agent_model}
+    datasets:
+      - name: ${generalist_datasets.${....dataset_key}.ft.name}
+        subset: ${generalist_datasets.${....dataset_key}.ft.subset}
+        limit: ${generalist_datasets.${....dataset_key}.ft.limit}
+        task_agent: ${....task_agent_model}
+  bh:
+    type: bh
+    prompt: previous
+    datasets:
+      - name: ${generalist_datasets.${....dataset_key}.bh.name}
+        subset: ${generalist_datasets.${....dataset_key}.bh.subset}
+        limit: ${generalist_datasets.${....dataset_key}.bh.limit}
+        task_agent: ${....task_agent_model}
+
+# Gemini 3.1 Pro Preview (prompt agent) and DeepSeek-V3.2 (task agent)
+
+generalist-pt:
+  <<: *generalist_pt_template
+
+generalist-aime:
+  <<: *generalist_ft_template
+  dataset_key: aime
+
+generalist-arc-agi-1:
+  <<: *generalist_ft_template
+  dataset_key: arc-agi-1
+
+generalist-gpqa:
+  <<: *generalist_ft_template
+  dataset_key: gpqa
+
+generalist-mbpp:
+  <<: *generalist_ft_template
+  dataset_key: mbpp
+
+generalist-sudoku:
+  <<: *generalist_ft_template
+  dataset_key: sudoku
+
+# Claude Opus 4.6 (prompt agent) and Gemini 3.1 Flash-Lite Preview (task agent)
+
+generalist-pt-claude:
+  <<: *generalist_pt_template
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
+
+generalist-aime-claude:
+  <<: *generalist_ft_template
+  dataset_key: aime
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
+
+generalist-arc-agi-1-claude:
+  <<: *generalist_ft_template
+  dataset_key: arc-agi-1
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
+
+generalist-gpqa-claude:
+  <<: *generalist_ft_template
+  dataset_key: gpqa
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
+
+generalist-mbpp-claude:
+  <<: *generalist_ft_template
+  dataset_key: mbpp
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
+
+generalist-sudoku-claude:
+  <<: *generalist_ft_template
+  dataset_key: sudoku
+  prompt_agent_model: claude-opus-4.6
+  task_agent_model: gemini-3.1-flash-lite-preview
